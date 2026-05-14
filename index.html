@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedido - Gregorio T. Rodriguez</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #fff; }
+
+  .header { text-align: center; padding: 6px 8px 4px; border-bottom: 1px solid #999; }
+  .header h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+  .header-sub { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 3px; font-size: 10px; color: #555; }
+  .header-sub input[type="date"] { font-size: 10px; padding: 1px 4px; border: 1px solid #ccc; border-radius: 3px; }
+  .header-sub input[type="text"] { font-size: 10px; padding: 1px 4px; border: 1px solid #ccc; border-radius: 3px; width: 110px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: 1px solid #999; }
+  .col { border-right: 1px solid #999; }
+  .col:last-child { border-right: none; }
+
+  .col-header { display: grid; grid-template-columns: 52px 1fr; background: #e8e8e8; border-bottom: 1px solid #999; }
+  .col-header span { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 4px; text-align: center; border-right: 1px solid #bbb; color: #333; }
+  .col-header span:last-child { border-right: none; text-align: left; padding-left: 5px; }
+
+  .item { display: grid; grid-template-columns: 52px 1fr; border-bottom: 1px solid #ebebeb; align-items: center; height: 19px; }
+  .item:last-child { border-bottom: none; }
+
+  .item input { font-size: 10px; padding: 0 3px; border: none; border-right: 1px solid #ddd; background: transparent; color: #111; text-align: center; width: 100%; height: 19px; outline: none; font-family: Arial, sans-serif; }
+  .item input:focus { background: #fffbe6; }
+  .item-name { font-size: 10.5px; padding: 0 5px; color: #111; line-height: 1.2; height: 19px; display: flex; align-items: center; }
+
+  .actions { padding: 6px 8px; display: flex; gap: 8px; justify-content: center; border-top: 1px solid #ccc; background: #f5f5f5; flex-wrap: wrap; }
+  .btn { font-size: 11px; padding: 5px 14px; border-radius: 5px; border: 1px solid #bbb; background: #fff; color: #222; cursor: pointer; font-weight: 500; }
+  .btn:hover { background: #eee; }
+  .btn-primary { background: #2d5a1b; color: #fff; border-color: #2d5a1b; }
+  .btn-primary:hover { background: #235015; }
+  .btn-danger { color: #b91c1c; border-color: #fca5a5; }
+
+  @media print {
+    .actions { display: none; }
+    .header-sub input { border: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>GREGORIO T. RODRIGUEZ</h1>
+  <div class="header-sub">
+    <span>Fecha:</span>
+    <input type="date" id="fecha">
+    <span style="color:#ccc;">|</span>
+    <span>Encargado:</span>
+    <input type="text" id="encargado" placeholder="Nombre">
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="actions">
+  <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / PDF</button>
+  <button class="btn" onclick="copiarResumen()">📋 Copiar resumen</button>
+  <button class="btn btn-danger" onclick="limpiarTodo()">🗑️ Limpiar</button>
+</div>
+
+<script>
+const cols = [
+  ["ACELGA","ACELGA AT. ZONA","ACELGA FARDO","ALCAUCIL","AJI DULCE","AJI PICANTE","AJO PUERRO","AJOS","ALBAHACA ATADO","ALBAHACA CAJON","ARANDANOS","ANANA","APIO BLANCO","APIO VERDE","ARVEJAS","BANANAS","BATATAS","BERENJENAS","BERGAMOTA","BERRO","BROCOLI","BROTE DE SOJA","CALABACITA","CARBON LEÑA","CEBOLLA","CEBOLLA BLANCA","CEBOLLA MORADA","CEBOLLIN","CEBOLLIN AT ZONA","CEREZAS","CIBULLETTE","CILANTRO","CILANTRO ZONA","CIRUELA","CIRUELA BLANCA","CIRUELA NEGRA","CIRUELA ROJA","COCO CASTAÑO","COLIFLOR","CHAMPIGNON","CHAUCHA CHATA","CHAUCHAS REDOND","CHOCLO BJA","CHOCLOS","DAMASCOS","JENGIBRE"],
+  ["DURAZNOS","DURAZNOS","DURAZNOS","ECHALOTE","ENVIDIA","ESCAROLA ZONA","ESCAROLAS","ESPARRAGOS","ESPINACA ZONA","ESPINACAS","FRUTILLAS X BJA.","FRUTILLA X KILO","GRANADA","HABAS","HINOJOS","HUEVO BCO","HUEVO MARRON EST","HUEVO MARRON MAP","KINOTO","KIWI","KIWI","LECHUGA AT ZONA","LECHUGA CRESPA","LECHUGA MANTECA","LECHUGA MORADA","LECHUGA REPOLLAD","LIMA","LIMONES","MANDARINAS","MANDARINAS","MANDIOCA","MANGO","MANZANA DELICIOSA","MANZANA GOLDEN","MANZANA ROMEL","MANZANA SMITH","MELON AMARILLO","MELON BLANCO","MEMBRILLO","MORRON ROJO","MORRON VERDE","NABO","NARANJA OMBLIGO","NARANJAS","NARANJA BOLSITA","NUECES","MENTA"],
+  ["PALTAS","PAPA BOLSA","PAPA KILO","PAPA X 10 KILOS","PAPAS","PELONES","PEPINO DULCE","PEPINOS","PERA ASIATICA","PERAS","PEREJIL","PEREJIL AT.ZONA","POMELO BLANCO","POMELO ROJO","POMELO ROSADO","RABANITO","RABANITO AT.ZONA","RADICHETA","RADICHETA AT.ZONA","REMOLACHA BOLSA","REMOLACHA FARDO","REPOLLO BLANCO","REPOLLO COLORAD","REPOLLO BRUSELA","RUCULA","SANDIA","TOMATE CHERRY","TOMATE L.VIDA","TOMATE PERITA","TOMATE REDONDO","UVA MOSCATEL","UVAS BLANCAS","UVAS NEGRAS","UVAS ROSAS","ZANAHORIAS","ZANAHORIA FRACC","ZANAHORIA FRACC","ZAPALLITO ITALIAN","ZAPALLITO VERDE","ZAPALLO INGLES","ZAPALLO"]
+];
+
+const hoy = new Date();
+document.getElementById('fecha').value = hoy.toISOString().split('T')[0];
+
+const grid = document.getElementById('grid');
+cols.forEach((col, ci) => {
+  const colDiv = document.createElement('div');
+  colDiv.className = 'col';
+  colDiv.innerHTML = `<div class="col-header"><span>CANTIDAD</span><span>ARTÍCULO</span></div>`;
+  col.forEach((art, ai) => {
+    const key = `ped_${ci}_${ai}`;
+    let saved = '';
+    try { saved = localStorage.getItem(key) || ''; } catch(e){}
+    const item = document.createElement('div');
+    item.className = 'item';
+    item.innerHTML = `
+      <input type="text" inputmode="decimal" value="${saved}" data-key="${key}" aria-label="Cantidad ${art}">
+      <span class="item-name">${art}</span>
+    `;
+    colDiv.appendChild(item);
+  });
+  grid.appendChild(colDiv);
+});
+
+grid.addEventListener('input', e => {
+  if (e.target.tagName === 'INPUT' && e.target.dataset.key) {
+    try { localStorage.setItem(e.target.dataset.key, e.target.value); } catch(e){}
+  }
+});
+
+function limpiarTodo() {
+  if (!confirm('¿Limpiar todos los valores?')) return;
+  document.querySelectorAll('#grid input').forEach(i => i.value = '');
+  Object.keys(localStorage).filter(k => k.startsWith('ped_')).forEach(k => localStorage.removeItem(k));
+}
+
+function copiarResumen() {
+  const fecha = document.getElementById('fecha').value;
+  const enc = document.getElementById('encargado').value;
+  let texto = `PEDIDO GREGORIO T. RODRIGUEZ\nFecha: ${fecha}${enc ? ' | Encargado: ' + enc : ''}\n${'─'.repeat(38)}\n`;
+  let hayItems = false;
+  cols.forEach((col, ci) => {
+    col.forEach((art, ai) => {
+      const q = localStorage.getItem(`ped_${ci}_${ai}`) || '';
+      if (q) { texto += `${q.padEnd(6)} ${art}\n`; hayItems = true; }
+    });
+  });
+  if (!hayItems) { alert('No hay ítems cargados.'); return; }
+  navigator.clipboard.writeText(texto).then(() => alert('✅ Resumen copiado!')).catch(() => prompt('Copiá esto:', texto));
+}
+</script>
+</body>
+</html>
